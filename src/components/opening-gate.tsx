@@ -37,13 +37,13 @@ export function OpeningGate({
   const hasStartedPlayRef = useRef(false);
   const hasStartedFadeRef = useRef(false);
   const openedRef = useRef(false);
+  const videoHasStartedRef = useRef(false);
   const fadeTimerRef = useRef<number | null>(null);
 
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [isOpeningDone, setIsOpeningDone] = useState(false);
-  const [stage, setStage] = useState<"cover" | "video">("cover");
+  const [coverVisible, setCoverVisible] = useState(true);
   const [overlayOpacity, setOverlayOpacity] = useState(1);
-  const [textOpacity, setTextOpacity] = useState(1);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -90,7 +90,21 @@ export function OpeningGate({
     }, FADE_MS + 50);
   }
 
+  function revealVideoIfReady() {
+    const video = videoRef.current;
+    if (!video || !videoHasStartedRef.current) return;
+    if (video.currentTime > 0.05) {
+      setCoverVisible(false);
+    }
+  }
+
+  function onPlaying() {
+    videoHasStartedRef.current = true;
+    revealVideoIfReady();
+  }
+
   function onTimeUpdate() {
+    revealVideoIfReady();
     if (hasStartedFadeRef.current || !hasStartedPlayRef.current) return;
     const video = videoRef.current;
     if (!video || !(video.duration > 0)) return;
@@ -107,7 +121,6 @@ export function OpeningGate({
     if (hasStartedPlayRef.current) return;
     if (phase !== "locked") return;
     hasStartedPlayRef.current = true;
-    setTextOpacity(0);
     onUnlock();
 
     if (reduce) {
@@ -116,7 +129,6 @@ export function OpeningGate({
       return;
     }
 
-    setStage("video");
     const video = videoRef.current;
     if (!video) {
       beginHeroDissolve();
@@ -141,80 +153,69 @@ export function OpeningGate({
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-50 mx-auto h-[100dvh] w-full max-w-[480px] overflow-hidden"
+      className="pointer-events-none absolute inset-0 z-50 mx-auto h-[100dvh] w-full max-w-[480px] overflow-hidden bg-[#F7EFE6] opacity-100"
       style={{
         opacity: overlayOpacity,
         transition: isFadingOut ? `opacity ${FADE_MS}ms ease-out` : "none",
-        backgroundColor: "transparent",
+        backgroundColor: "#F7EFE6",
       }}
     >
       {locked ? (
         <button
           type="button"
-          className="pointer-events-auto absolute inset-0 z-40 cursor-pointer bg-transparent"
+          className="pointer-events-auto absolute inset-0 z-[62] cursor-pointer bg-transparent"
           aria-label="Open it!"
           onClick={tap}
         />
       ) : null}
 
       {!isOpeningDone ? (
+        <video
+          ref={videoRef}
+          src={weddingConfig.assets.envelopeOpen}
+          poster="/images/opening.jpeg"
+          muted
+          playsInline
+          preload="auto"
+          controls={false}
+          loop={false}
+          disablePictureInPicture
+          className="envelope-video pointer-events-none absolute inset-0 z-[5] h-[100dvh] w-full object-cover object-center opacity-100"
+          onPlaying={onPlaying}
+          onTimeUpdate={onTimeUpdate}
+          onEnded={onEnded}
+          aria-hidden
+        />
+      ) : null}
+
+      {coverVisible && !isOpeningDone ? (
         <>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={weddingConfig.assets.opening}
             alt=""
-            className="pointer-events-none z-[4] h-[100dvh] w-full object-cover"
-            style={{
-              position: "relative",
-              opacity: stage === "cover" ? 1 : 0,
-              transition: stage === "video" ? "opacity 0.25s ease-out" : "none",
-            }}
+            className="pointer-events-none absolute inset-0 z-[60] h-[100dvh] w-full object-cover opacity-100"
           />
-          <video
-            ref={videoRef}
-            src={weddingConfig.assets.envelopeOpen}
-            muted
-            playsInline
-            preload="auto"
-            controls={false}
-            loop={false}
-            disablePictureInPicture
-            className="envelope-video pointer-events-none absolute inset-0 z-[5] h-[100dvh] w-full object-cover object-center"
-            style={{
-              opacity: stage === "video" ? 1 : 0,
-              transition: "opacity 0.2s ease-out",
-            }}
-            onTimeUpdate={onTimeUpdate}
-            onEnded={onEnded}
+          <div
+            className="pointer-events-none absolute inset-0 z-[61]"
             aria-hidden
-          />
-        </>
-      ) : null}
-
-      {textOpacity > 0 && !isOpeningDone && stage === "cover" ? (
-        <div
-          className="pointer-events-none absolute inset-0 z-[35]"
-          style={{
-            opacity: textOpacity,
-            transition: "opacity 280ms ease-out",
-          }}
-          aria-hidden
-        >
-          <span
-            className="font-script m-0 text-[clamp(2.15rem,10.5vw,3.05rem)] leading-none text-[#6E1D2A]"
-            style={{
-              position: "absolute",
-              top: "56.8%",
-              left: "50%",
-              transform: "translate(-50%, -50%)",
-              whiteSpace: "nowrap",
-              textShadow:
-                "0 0 12px rgba(255, 214, 170, 0.95), 0 1px 8px rgba(176, 137, 72, 0.45)",
-            }}
           >
-            {weddingConfig.groomName} & {weddingConfig.brideName}
-          </span>
-        </div>
+            <span
+              className="font-script m-0 text-[clamp(2.15rem,10.5vw,3.05rem)] leading-none text-[#6E1D2A]"
+              style={{
+                position: "absolute",
+                top: "56.8%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                whiteSpace: "nowrap",
+                textShadow:
+                  "0 0 12px rgba(255, 214, 170, 0.95), 0 1px 8px rgba(176, 137, 72, 0.45)",
+              }}
+            >
+              {weddingConfig.groomName} & {weddingConfig.brideName}
+            </span>
+          </div>
+        </>
       ) : null}
     </div>
   );
