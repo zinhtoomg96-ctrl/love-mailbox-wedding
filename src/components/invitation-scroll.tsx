@@ -1,7 +1,7 @@
 "use client";
 
 import { MapPin } from "lucide-react";
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState, type FormEvent } from "react";
 import { HeroScene } from "@/components/hero-scene";
 import { OpeningGate } from "@/components/opening-gate";
@@ -30,6 +30,13 @@ function face(language: Language) {
   if (language === "my") return "font-padauk";
   if (language === "ja") return "font-mincho";
   return "font-display";
+}
+
+function accompanyingCount(value: string) {
+  return value
+    .split(/,|၊|&|နှင့်|\n/)
+    .map((name) => name.trim())
+    .filter((name) => name.length > 0).length;
 }
 
 function staggerParent(reduce: boolean, stagger = STAGGER) {
@@ -127,9 +134,11 @@ export function InvitationScroll({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isDuplicate, setIsDuplicate] = useState(false);
   const [deadlineClosed, setDeadlineClosed] = useState(false);
-  const [attendance, setAttendance] = useState<"yes" | "no">("yes");
-  const [side, setSide] = useState<"groom" | "bride">("groom");
+  const [company, setCompany] = useState("");
+  const [hasChildren, setHasChildren] = useState(false);
+  const [childDetails, setChildDetails] = useState("");
   const formalLines = text.formal.split("\n");
+  const guestTotal = 1 + accompanyingCount(company);
 
   useEffect(() => {
     try {
@@ -154,10 +163,14 @@ export function InvitationScroll({
     const payload = {
       name,
       phone: String(data.get("phone") ?? "").trim(),
-      attendance,
-      side,
-      adults: String(data.get("adults") ?? "1"),
-      children: String(data.get("children") ?? "0"),
+      email: String(data.get("email") ?? "").trim(),
+      attendance: String(data.get("attendance") ?? ""),
+      side: String(data.get("side") ?? ""),
+      accompanyingGuests: company.trim(),
+      totalGuests: guestTotal,
+      hasChildren: hasChildren ? "yes" : "no",
+      childDetails: hasChildren ? childDetails.trim() : "",
+      dietary: String(data.get("diet") ?? "").trim(),
       wishes: String(data.get("wishes") ?? "").trim(),
       at: new Date().toISOString(),
     };
@@ -244,7 +257,7 @@ export function InvitationScroll({
             <SectionFeathers />
             <motion.div
               key={`invitation-${language}`}
-              className="relative z-10 mx-auto flex min-h-[100dvh] w-full flex-col items-center justify-center px-[14%] py-[16%] text-center"
+              className="relative z-10 mx-auto flex min-h-[100dvh] w-full flex-col items-center justify-start px-[14%] pb-[18%] pt-[13.35rem] text-center"
               initial={reduce ? false : "hidden"}
               whileInView="visible"
               viewport={{ once: true, amount: 0.18 }}
@@ -252,7 +265,7 @@ export function InvitationScroll({
             >
               <motion.h2
                 variants={fadeUp(reduce)}
-                className={`mb-4 text-[1.15rem] leading-relaxed text-[#6E1D2A] ${script}`}
+                className={`mb-4 mt-1 text-[1.15rem] leading-relaxed text-[#6E1D2A] ${script}`}
               >
                 {text.formalTitle}
               </motion.h2>
@@ -482,34 +495,38 @@ export function InvitationScroll({
 
         <section
           id="rsvp"
-          className="relative mx-auto min-h-[100dvh] w-full overflow-hidden"
+          className="relative mx-auto min-h-[100dvh] w-full overflow-x-hidden bg-[#fcf5e9]"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={weddingConfig.assets.invitationOrnate}
             alt=""
-            className="absolute inset-0 h-full w-full object-cover"
+            className="pointer-events-none absolute inset-x-0 top-0 h-[100dvh] w-full object-cover object-top"
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 top-[72dvh] h-[28dvh] bg-gradient-to-b from-transparent to-[#fcf5e9]"
+            aria-hidden
           />
           <SectionFeathers />
           <motion.div
-            className="relative z-10 mx-auto flex min-h-[100dvh] w-full flex-col justify-center px-[10%] pb-[8%] pt-[max(4.75rem,11%)]"
+            className="relative z-10 mx-auto flex min-h-[100dvh] w-full flex-col px-[10%] pb-16 pt-[13.6rem]"
             initial={reduce ? false : "hidden"}
             whileInView="visible"
-            viewport={{ once: true, amount: 0.12 }}
+            viewport={{ once: true, amount: 0.08 }}
             variants={staggerParent(reduce)}
           >
+            <motion.p
+              variants={fadeUp(reduce)}
+              className={`mx-auto mb-3 max-w-full rounded-full border border-[#b08948]/50 bg-[#fff8f2]/88 px-3 py-1.5 text-center text-[0.68rem] leading-relaxed text-[#7A202E] ${script}`}
+            >
+              {text.rsvpDeadline}
+            </motion.p>
             <motion.h2
               variants={fadeUp(reduce)}
-              className={`mb-1.5 text-center text-lg text-[#6E1D2A] ${script}`}
+              className={`mb-3 text-center text-lg leading-relaxed text-[#6E1D2A] ${script}`}
             >
               {text.rsvpTitle}
             </motion.h2>
-            <motion.p
-              variants={fadeUp(reduce)}
-              className={`mb-2 text-center text-[0.7rem] leading-relaxed text-[#7A202E] ${script}`}
-            >
-              {text.rsvpLead}
-            </motion.p>
 
             {isSubmitted || isDuplicate || deadlineClosed ? (
               <motion.p
@@ -527,107 +544,168 @@ export function InvitationScroll({
             ) : (
               <motion.form
                 variants={staggerParent(reduce)}
-                className="space-y-2"
+                className="space-y-2.5"
                 onSubmit={onReply}
               >
                 <motion.label variants={fadeUp(reduce)} className={`block text-xs ${script}`}>
                   {text.fullName}
                   <input
-                    className="gold-field mt-1 !py-1.5"
+                    className="gold-field mt-1 !py-2"
                     name="name"
                     required
                     autoComplete="name"
+                  />
+                </motion.label>
+                <motion.label variants={fadeUp(reduce)} className={`block text-xs ${script}`}>
+                  {text.phone}
+                  <input
+                    className="gold-field mt-1 !py-2"
+                    name="phone"
+                    required
+                    placeholder={text.phoneHint}
+                    autoComplete="tel"
+                  />
+                </motion.label>
+                <motion.label variants={fadeUp(reduce)} className={`block text-xs ${script}`}>
+                  {text.email}
+                  <input
+                    className="gold-field mt-1 !py-2"
+                    type="email"
+                    name="email"
+                    inputMode="email"
+                    autoComplete="email"
+                    placeholder={text.emailHint}
                   />
                 </motion.label>
                 <motion.div
                   variants={fadeUp(reduce)}
                   className="grid grid-cols-2 gap-2"
                 >
-                  <label className={`gold-choice text-[0.68rem] ${script}`}>
-                    <input
-                      type="radio"
-                      name="attendance"
-                      checked={attendance === "yes"}
-                      onChange={() => setAttendance("yes")}
-                    />
-                    {text.attend}
-                  </label>
-                  <label className={`gold-choice text-[0.68rem] ${script}`}>
-                    <input
-                      type="radio"
-                      name="attendance"
-                      checked={attendance === "no"}
-                      onChange={() => setAttendance("no")}
-                    />
-                    {text.decline}
-                  </label>
-                </motion.div>
-                <motion.div
-                  variants={fadeUp(reduce)}
-                  className="grid grid-cols-2 gap-2"
-                >
-                  <label className={`gold-choice items-start text-[0.62rem] leading-snug ${script}`}>
-                    <input
-                      type="radio"
-                      name="side"
-                      checked={side === "groom"}
-                      onChange={() => setSide("groom")}
-                    />
+                  <label className={`gold-choice items-start text-[0.68rem] leading-snug ${script}`}>
+                    <input type="radio" name="side" value="groom" required />
                     {text.groomSide}
                   </label>
-                  <label className={`gold-choice items-start text-[0.62rem] leading-snug ${script}`}>
-                    <input
-                      type="radio"
-                      name="side"
-                      checked={side === "bride"}
-                      onChange={() => setSide("bride")}
-                    />
+                  <label className={`gold-choice items-start text-[0.68rem] leading-snug ${script}`}>
+                    <input type="radio" name="side" value="bride" />
                     {text.brideSide}
                   </label>
                 </motion.div>
                 <motion.div
                   variants={fadeUp(reduce)}
-                  className="grid grid-cols-2 gap-2"
+                  className="grid gap-2"
                 >
-                  <label className={`block text-xs ${script}`}>
-                    {text.adults}
-                    <select className="gold-field mt-1 !py-1.5" name="adults" defaultValue="1">
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3">3</option>
-                      <option value="4+">4+</option>
-                    </select>
+                  <label className={`gold-choice text-[0.72rem] ${script}`}>
+                    <input type="radio" name="attendance" value="accept" required />
+                    {text.attend}
                   </label>
-                  <label className={`block text-xs ${script}`}>
-                    {text.children}
-                    <select className="gold-field mt-1 !py-1.5" name="children" defaultValue="0">
-                      <option value="0">0</option>
-                      <option value="1">1</option>
-                      <option value="2">2</option>
-                      <option value="3+">3+</option>
-                    </select>
+                  <label className={`gold-choice text-[0.72rem] ${script}`}>
+                    <input type="radio" name="attendance" value="decline" />
+                    {text.decline}
                   </label>
                 </motion.div>
                 <motion.label variants={fadeUp(reduce)} className={`block text-xs ${script}`}>
-                  {text.phone}
-                  <input className="gold-field mt-1 !py-1.5" name="phone" />
+                  {text.accompanying}
+                  <textarea
+                    className="gold-field mt-1 min-h-[3.4rem] resize-y !py-2"
+                    name="accompanying"
+                    placeholder={text.accompanyingHint}
+                    value={company}
+                    onChange={(event) => setCompany(event.target.value)}
+                  />
+                </motion.label>
+                <motion.fieldset variants={fadeUp(reduce)} className="grid grid-cols-2 gap-2">
+                  <legend className={`col-span-2 mb-1 text-xs ${script}`}>
+                    {text.children}
+                  </legend>
+                  <label className={`gold-choice text-[0.72rem] ${script}`}>
+                    <input
+                      type="radio"
+                      name="hasChildren"
+                      value="no"
+                      checked={!hasChildren}
+                      onChange={() => {
+                        setHasChildren(false);
+                        setChildDetails("");
+                      }}
+                    />
+                    {text.childrenNo}
+                  </label>
+                  <label className={`gold-choice text-[0.72rem] ${script}`}>
+                    <input
+                      type="radio"
+                      name="hasChildren"
+                      value="yes"
+                      checked={hasChildren}
+                      onChange={() => setHasChildren(true)}
+                    />
+                    {text.childrenYes}
+                  </label>
+                </motion.fieldset>
+                <AnimatePresence initial={false}>
+                  {hasChildren ? (
+                    <motion.div
+                      key="child-details"
+                      className="overflow-hidden"
+                      initial={reduce ? false : { opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={reduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: reduce ? 0 : 0.35, ease: inkEase }}
+                    >
+                      <label className={`block text-xs ${script}`}>
+                        {text.childDetails}
+                        <input
+                          className="gold-field mt-1 !py-2"
+                          name="childDetails"
+                          required
+                          placeholder={text.childDetailsHint}
+                          value={childDetails}
+                          autoComplete="off"
+                          onChange={(event) => setChildDetails(event.target.value)}
+                        />
+                      </label>
+                    </motion.div>
+                  ) : null}
+                </AnimatePresence>
+                <motion.label variants={fadeUp(reduce)} className={`block text-xs ${script}`}>
+                  {text.guestCount}
+                  <input
+                    className="gold-field mt-1 tabular-nums !py-2"
+                    name="guests"
+                    readOnly
+                    value={guestTotal}
+                    aria-live="polite"
+                  />
+                </motion.label>
+                <motion.label variants={fadeUp(reduce)} className={`block text-xs ${script}`}>
+                  {text.diet}
+                  <input
+                    className="gold-field mt-1 !py-2"
+                    name="diet"
+                    placeholder={text.dietHint}
+                  />
                 </motion.label>
                 <motion.label variants={fadeUp(reduce)} className={`block text-xs ${script}`}>
                   {text.wishes}
                   <textarea
-                    className="gold-field mt-1 min-h-[3.1rem] resize-none !py-1.5"
+                    className="gold-field mt-1 min-h-[4.4rem] resize-y !py-2"
                     name="wishes"
                   />
                 </motion.label>
                 <motion.button
                   variants={fadeUp(reduce)}
                   type="submit"
-                  className={`mailbox-button w-full text-sm ${script}`}
+                  className={`gold-button w-full text-sm ${script}`}
                 >
                   {text.send}
                 </motion.button>
               </motion.form>
             )}
+            <motion.p
+              variants={fadeUp(reduce)}
+              className={`mt-5 whitespace-pre-line text-center text-[0.72rem] leading-relaxed text-[#6E1D2A] ${script}`}
+            >
+              {text.arrivalNote}
+            </motion.p>
           </motion.div>
         </section>
       </motion.div>

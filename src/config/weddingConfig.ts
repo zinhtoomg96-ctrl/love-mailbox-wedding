@@ -31,7 +31,7 @@ export const weddingConfig = {
 
   event: {
     weddingAt: "2027-03-21T17:30:00+09:00",
-    rsvpDeadlineAt: "2027-03-07T23:59:59+09:00",
+    rsvpDeadlineAt: "2027-02-28T23:59:59+09:00",
     arrivalTime: "5:30 PM",
     dateLine: {
       en: "21 MAR 2027",
@@ -49,9 +49,9 @@ export const weddingConfig = {
       ja: "東京",
     },
     rsvpDeadlineCopy: {
-      en: "Kindly submit your response by March 7, 2027",
-      my: "၂၀၂၇ ခုနှစ်၊ မတ်လ ၇ ရက်နေ့ နောက်ဆုံးထား၍ ဖြည့်သွင်းပေးပါရန်",
-      ja: "誠に勝手ながら 2027年3月7日 までにご返信をお願いいたします",
+      en: "Kindly submit your response by February 28, 2027",
+      my: "၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ ၂၈ ရက်နေ့ နောက်ဆုံးထား၍ ဖြည့်သွင်းပေးပါရန်",
+      ja: "誠に勝手ながら 2027年2月28日 までにご返信をお願いいたします",
     },
   },
 

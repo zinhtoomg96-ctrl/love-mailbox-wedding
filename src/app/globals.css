@@ -84,6 +84,17 @@ body {
   box-shadow: 0 10px 22px rgba(110, 29, 42, 0.24);
 }
 
+.gold-button {
+  border-radius: 999px;
+  border: 1px solid rgba(176, 137, 72, 0.85);
+  background: linear-gradient(180deg, #e4c98a, #c4a15a 48%, #a7843f);
+  padding: 0.78rem 1.2rem;
+  color: #5c1a26;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+  box-shadow: 0 10px 22px rgba(176, 137, 72, 0.28);
+}
+
 .lang-pill {
   display: inline-flex;
   gap: 0.2rem;
