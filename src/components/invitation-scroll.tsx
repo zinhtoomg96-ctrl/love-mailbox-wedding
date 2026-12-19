@@ -429,7 +429,7 @@ export function InvitationScroll({
 
         <section
           id="countdown"
-          className="relative mx-auto flex min-h-[100dvh] w-full items-center overflow-hidden bg-[#f4e6d4]"
+          className="relative mx-auto w-full overflow-hidden bg-[#f4e6d4] py-6"
           aria-label={text.countdownTitle}
         >
           <motion.div
@@ -444,20 +444,37 @@ export function InvitationScroll({
                 className="block h-auto w-full"
               />
               {COUNTDOWN_UNITS.map((unit, index) => (
-                <p
+                <div
                   key={unit.key}
-                  className="countdown-figure font-display font-bold text-[#6E1D2A]"
                   style={{
                     position: "absolute",
                     top: "55.5%",
                     left: unit.left,
                     transform: "translate(-50%, -50%)",
-                    fontSize: "28px",
-                    fontWeight: 700,
                   }}
                 >
-                  {parts ? String(parts[index]).padStart(2, "0") : "00"}
-                </p>
+                  <motion.p
+                    className="countdown-figure font-display font-bold text-[#6E1D2A]"
+                    style={{
+                      fontSize: "28px",
+                      fontWeight: 700,
+                    }}
+                    initial={reduce ? false : { opacity: 0, y: 22 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.45 }}
+                    transition={
+                      reduce
+                        ? { duration: 0 }
+                        : {
+                            duration: 0.85,
+                            ease: [0.22, 1, 0.36, 1],
+                            delay: index * 0.1,
+                          }
+                    }
+                  >
+                    {parts ? String(parts[index]).padStart(2, "0") : "00"}
+                  </motion.p>
+                </div>
               ))}
             </div>
           </motion.div>
