@@ -153,11 +153,11 @@ export function OpeningGate({
 
   return (
     <div
-      className="pointer-events-none absolute inset-0 z-50 mx-auto h-[100dvh] w-full max-w-[480px] overflow-hidden bg-[#F7EFE6] opacity-100"
+      className="pointer-events-none absolute inset-0 z-50 mx-auto flex h-[100dvh] w-full max-w-[480px] items-center justify-center overflow-hidden bg-[#F6ECE3] opacity-100"
       style={{
         opacity: overlayOpacity,
         transition: isFadingOut ? `opacity ${FADE_MS}ms ease-out` : "none",
-        backgroundColor: "#F7EFE6",
+        backgroundColor: "#F6ECE3",
       }}
     >
       {locked ? (
@@ -169,54 +169,65 @@ export function OpeningGate({
         />
       ) : null}
 
-      {!isOpeningDone ? (
-        <video
-          ref={videoRef}
-          src={weddingConfig.assets.envelopeOpen}
-          poster="/images/opening.jpeg"
-          muted
-          playsInline
-          preload="auto"
-          controls={false}
-          loop={false}
-          disablePictureInPicture
-          className="envelope-video pointer-events-none absolute inset-0 z-[5] h-[100dvh] w-full object-cover object-center opacity-100"
-          onPlaying={onPlaying}
-          onTimeUpdate={onTimeUpdate}
-          onEnded={onEnded}
-          aria-hidden
-        />
-      ) : null}
-
-      {coverVisible && !isOpeningDone ? (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={weddingConfig.assets.opening}
-            alt=""
-            className="pointer-events-none absolute inset-0 z-[60] h-[100dvh] w-full object-cover opacity-100"
-          />
-          <div
-            className="pointer-events-none absolute inset-0 z-[61]"
+      <div className="relative aspect-[9/16] h-full max-h-[100dvh] w-auto max-w-full">
+        {!isOpeningDone ? (
+          <video
+            ref={videoRef}
+            src={weddingConfig.assets.envelopeOpen}
+            poster="/images/opening.jpeg"
+            muted
+            playsInline
+            preload="auto"
+            controls={false}
+            loop={false}
+            disablePictureInPicture
+            className="envelope-video pointer-events-none absolute inset-0 z-[5] h-full w-full object-contain object-center opacity-100"
+            onPlaying={onPlaying}
+            onTimeUpdate={onTimeUpdate}
+            onEnded={onEnded}
             aria-hidden
-          >
-            <span
-              className="font-script m-0 text-[clamp(2.15rem,10.5vw,3.05rem)] leading-none text-[#6E1D2A]"
-              style={{
-                position: "absolute",
-                top: "56.8%",
-                left: "50%",
-                transform: "translate(-50%, -50%)",
-                whiteSpace: "nowrap",
-                textShadow:
-                  "0 0 12px rgba(255, 214, 170, 0.95), 0 1px 8px rgba(176, 137, 72, 0.45)",
-              }}
+          />
+        ) : null}
+
+        {coverVisible && !isOpeningDone ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={weddingConfig.assets.opening}
+              alt=""
+              className="pointer-events-none absolute inset-0 z-[60] h-full w-full object-contain opacity-100"
+            />
+            <div
+              className="pointer-events-none absolute inset-0 z-[61] flex items-center justify-center [container-type:size]"
+              aria-hidden
             >
-              {weddingConfig.groomName} & {weddingConfig.brideName}
-            </span>
-          </div>
-        </>
-      ) : null}
+              <div
+                className="relative"
+                style={{
+                  aspectRatio: "985 / 1024",
+                  width: "min(100cqw, calc(100cqh * 985 / 1024))",
+                  height: "auto",
+                }}
+              >
+                <span
+                  className="font-script m-0 text-[clamp(2.15rem,10.5vw,3.05rem)] leading-none text-[#6E1D2A]"
+                  style={{
+                    position: "absolute",
+                    top: "56.8%",
+                    left: "50%",
+                    transform: "translate(-50%, -50%)",
+                    whiteSpace: "nowrap",
+                    textShadow:
+                      "0 0 12px rgba(255, 214, 170, 0.95), 0 1px 8px rgba(176, 137, 72, 0.45)",
+                  }}
+                >
+                  {weddingConfig.groomName} & {weddingConfig.brideName}
+                </span>
+              </div>
+            </div>
+          </>
+        ) : null}
+      </div>
     </div>
   );
 }
